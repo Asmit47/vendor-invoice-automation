@@ -1,0 +1,8 @@
+INVOICE
+Vendor: Example Supply Co.
+Invoice ID: INV-1043
+Invoice Date: 02/03/26
+Subtotal: 50.00
+Tax: 4.00
+Discount: 0.00
+Invoice Total: 54.00

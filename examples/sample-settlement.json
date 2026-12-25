@@ -1,0 +1,12 @@
+[
+  {
+    "paymentId": "BANK-101",
+    "vendorId": "example-supply",
+    "invoiceId": "INV-1042",
+    "currency": "USD",
+    "amount": "119.60",
+    "settledAt": "2026-01-20T00:01:00Z",
+    "evidenceRef": "export/BANK-101",
+    "status": "settled"
+  }
+]

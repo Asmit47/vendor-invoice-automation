@@ -1,0 +1,238 @@
+{
+  "name": "Vendor Invoice Automation",
+  "type": "SHARED",
+  "summary": "Capture invoice evidence, request approval, and reconcile trusted settlements.",
+  "description": "Configure the ledger service and flow credential before enabling this template.",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {
+    "externalId": "VendorInvoiceFlowV001"
+  },
+  "author": "Vendor Invoice Automation contributors",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-schedule",
+    "@activepieces/piece-http"
+  ],
+  "flows": [
+    {
+      "displayName": "Vendor Bill Capture and Approval Router",
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": true,
+        "displayName": "Every 10 Minutes",
+        "lastUpdatedDate": "2026-01-01T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.21",
+          "triggerName": "every_x_minutes",
+          "input": {
+            "minutes": 10
+          },
+          "propertySettings": {},
+          "sampleData": {}
+        },
+        "nextAction": {
+          "name": "step_2",
+          "type": "CODE",
+          "valid": true,
+          "displayName": "Configure Ledger Origin",
+          "lastUpdatedDate": "2026-01-01T00:00:00.000Z",
+          "settings": {
+            "input": {
+              "origin": "https://invoice.example.invalid"
+            },
+            "sourceCode": {
+              "code": "export const code = async (inputs) => {\n  const url = new URL(inputs.origin);\n  if (url.protocol !== 'https:' || url.origin !== inputs.origin || url.hostname.endsWith('.invalid')) {\n    throw new Error('Set origin to your ledger HTTPS origin without a trailing slash.');\n  }\n  return { origin: url.origin };\n};\n",
+              "packageJson": "{}"
+            },
+            "sampleData": {},
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_19",
+            "type": "PIECE",
+            "valid": true,
+            "displayName": "Discover Gmail Messages",
+            "lastUpdatedDate": "2026-01-01T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-http",
+              "actionName": "send_request",
+              "pieceVersion": "0.12.3",
+              "input": {
+                "method": "POST",
+                "url": "{{step_2['output'].origin}}/api/discover",
+                "headers": {
+                  "Authorization": "Bearer REPLACE_WITH_FLOW_TOKEN"
+                },
+                "authType": "NONE",
+                "body_type": "none",
+                "followRedirects": false,
+                "timeout": 75,
+                "failureMode": "continue_none"
+              },
+              "propertySettings": {},
+              "sampleData": {},
+              "errorHandlingOptions": {
+                "retryOnFailure": {
+                  "value": false
+                },
+                "continueOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_63",
+              "type": "PIECE",
+              "valid": true,
+              "displayName": "Capture Invoice Attachments",
+              "lastUpdatedDate": "2026-01-01T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-http",
+                "actionName": "send_request",
+                "pieceVersion": "0.12.3",
+                "input": {
+                  "method": "POST",
+                  "url": "{{step_2['output'].origin}}/api/capture",
+                  "headers": {
+                    "Authorization": "Bearer REPLACE_WITH_FLOW_TOKEN"
+                  },
+                  "authType": "NONE",
+                  "body_type": "none",
+                  "followRedirects": false,
+                  "timeout": 75,
+                  "failureMode": "continue_none"
+                },
+                "propertySettings": {},
+                "sampleData": {},
+                "errorHandlingOptions": {
+                  "retryOnFailure": {
+                    "value": false
+                  },
+                  "continueOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_13",
+                "type": "PIECE",
+                "valid": true,
+                "displayName": "Advance Approval Queue",
+                "lastUpdatedDate": "2026-01-01T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-http",
+                  "actionName": "send_request",
+                  "pieceVersion": "0.12.3",
+                  "input": {
+                    "method": "POST",
+                    "url": "{{step_2['output'].origin}}/api/approvals",
+                    "headers": {
+                      "Authorization": "Bearer REPLACE_WITH_FLOW_TOKEN"
+                    },
+                    "authType": "NONE",
+                    "body_type": "none",
+                    "followRedirects": false,
+                    "timeout": 75,
+                    "failureMode": "continue_none"
+                  },
+                  "propertySettings": {},
+                  "sampleData": {},
+                  "errorHandlingOptions": {
+                    "retryOnFailure": {
+                      "value": false
+                    },
+                    "continueOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_72",
+                  "type": "PIECE",
+                  "valid": true,
+                  "displayName": "Reconcile Verified Settlements",
+                  "lastUpdatedDate": "2026-01-01T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-http",
+                    "actionName": "send_request",
+                    "pieceVersion": "0.12.3",
+                    "input": {
+                      "method": "POST",
+                      "url": "{{step_2['output'].origin}}/api/payments",
+                      "headers": {
+                        "Authorization": "Bearer REPLACE_WITH_FLOW_TOKEN"
+                      },
+                      "authType": "NONE",
+                      "body_type": "none",
+                      "followRedirects": false,
+                      "timeout": 75,
+                      "failureMode": "continue_none"
+                    },
+                    "propertySettings": {},
+                    "sampleData": {},
+                    "errorHandlingOptions": {
+                      "retryOnFailure": {
+                        "value": false
+                      },
+                      "continueOnFailure": {
+                        "value": false
+                      }
+                    }
+                  },
+                  "nextAction": {
+                    "name": "step_94",
+                    "type": "PIECE",
+                    "valid": true,
+                    "displayName": "Send Review Digest When Useful",
+                    "lastUpdatedDate": "2026-01-01T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-http",
+                      "actionName": "send_request",
+                      "pieceVersion": "0.12.3",
+                      "input": {
+                        "method": "POST",
+                        "url": "{{step_2['output'].origin}}/api/digest",
+                        "headers": {
+                          "Authorization": "Bearer REPLACE_WITH_FLOW_TOKEN"
+                        },
+                        "authType": "NONE",
+                        "body_type": "none",
+                        "followRedirects": false,
+                        "timeout": 75,
+                        "failureMode": "continue_none"
+                      },
+                      "propertySettings": {},
+                      "sampleData": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": false
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "valid": true,
+      "schemaVersion": "22",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}

@@ -1,0 +1,28 @@
+{
+  "invoices": [
+    {"file": "valid.txt", "invoiceId": "INV-1042", "state": "PENDING", "currency": "USD", "totalMinor": 11960, "issues": []},
+    {"file": "unclear.txt", "invoiceId": "INV-1043", "state": "REVIEW", "currency": null, "totalMinor": null, "issues": ["missing_currency", "invalid_invoiceDate"]},
+    {"file": "bad-total.txt", "invoiceId": "INV-1044", "state": "REVIEW", "currency": "USD", "totalMinor": 8640, "issues": ["total_mismatch"]},
+    {"file": "conflicting-version.txt", "after": "valid.txt", "invoiceId": "INV-1042", "state": "CONFLICT", "currency": "USD", "totalMinor": 13040, "issues": []}
+  ],
+  "approval": {
+    "pending": "PENDING",
+    "expired": "EXPIRED",
+    "unrecognized": "UNKNOWN",
+    "otherActor": "UNAUTHORIZED",
+    "approve": "APPROVED",
+    "reject": "REJECTED"
+  },
+  "settlements": {
+    "exact": "MATCHED",
+    "lowerAmount": "PARTIAL",
+    "higherAmount": "AMOUNT_MISMATCH",
+    "wrongCurrency": "CURRENCY_MISMATCH",
+    "wrongVendor": "UNMATCHED",
+    "wrongInvoice": "UNMATCHED",
+    "multipleCandidates": "AMBIGUOUS",
+    "duplicateEvidence": "AMBIGUOUS",
+    "withoutPriorApproval": "NO_PRIOR_APPROVAL",
+    "changedRecord": "EVIDENCE_CONFLICT"
+  }
+}
